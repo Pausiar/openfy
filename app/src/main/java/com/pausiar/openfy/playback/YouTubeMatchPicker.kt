@@ -8,12 +8,15 @@ object YouTubeMatchPicker {
     private const val TOLERANCE_MS = 10_000L
     private const val MIN_FULL_SONG_SEC = 60L
 
+    /** Duraciones <= 31 s son la del preview de Spotify, no la de la cancion: se ignoran. */
+    private const val PREVIEW_MAX_MS = 31_000L
+
     /** [durationSec] <= 0 significa duracion desconocida. */
     data class Candidate(val videoId: String, val durationSec: Long, val isShort: Boolean)
 
     fun pick(candidates: List<Candidate>, expectedDurationMs: Long?): List<String> {
         val valid = candidates.filter { !it.isShort }
-        val expected = expectedDurationMs?.takeIf { it > 0 }
+        val expected = expectedDurationMs?.takeIf { it > PREVIEW_MAX_MS }
         val ordered = if (expected == null) {
             valid.filter { it.durationSec <= 0 || it.durationSec >= MIN_FULL_SONG_SEC }
         } else {

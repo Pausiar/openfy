@@ -43,6 +43,8 @@ object PlaybackUris {
                     durationMs = track.durationMs,
                 )
             }
+            // Sin consulta valida no se cae al preview de 30 s: la pista se salta.
+            return null
         }
 
         if (!track.isPlayableInApp) return null

@@ -48,4 +48,10 @@ class YouTubeMatchPickerTest {
     fun emptyInputGivesEmptyOutput() {
         assertEquals(emptyList<String>(), YouTubeMatchPicker.pick(emptyList(), 200_000L))
     }
+
+    @Test
+    fun previewLengthExpectedDurationIsIgnored() {
+        val result = YouTubeMatchPicker.pick(listOf(c("a", 25), c("b", 200)), 30_000L)
+        assertEquals(listOf("b"), result)
+    }
 }
