@@ -22,7 +22,6 @@ import com.pausiar.openfy.domain.usecases.ImportPlaylistUseCase
 import com.pausiar.openfy.domain.usecases.ObservePlaylistDetailUseCase
 import com.pausiar.openfy.domain.usecases.ObservePlaylistsUseCase
 import com.pausiar.openfy.playback.NewPipeDownloader
-import com.pausiar.openfy.playback.PipedStreamDataSource
 import com.pausiar.openfy.playback.YouTubeStreamResolver
 import com.pausiar.openfy.player.controller.PlayerConnection
 import org.schabi.newpipe.extractor.NewPipe
@@ -100,12 +99,9 @@ class AppContainer(
     /** Importacion de Spotify sin configuracion (pagina publica de embed). */
     private val spotifyEmbedDataSource = SpotifyEmbedDataSource(httpClient = okHttpClient)
 
-    private val pipedStreamDataSource = PipedStreamDataSource(httpClient = okHttpClient)
-
     /** Compartido con OpenfyPlaybackService (mismo proceso) para resolver streams y su cache. */
     val youtubeStreamResolver = YouTubeStreamResolver(
         httpClient = okHttpClient,
-        pipedStreamDataSource = pipedStreamDataSource,
     )
 
     val musicRepository: MusicRepository = MusicRepositoryImpl(

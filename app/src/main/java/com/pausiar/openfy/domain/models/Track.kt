@@ -18,7 +18,7 @@ data class Track(
 ) {
     val playbackUri: String?
         get() = localUri
-            ?: previewUrl
+            ?: previewUrl?.takeUnless { platform == Platform.SPOTIFY }
             ?: originalUrl?.takeIf { isPlayableInApp && platform == Platform.YOUTUBE }
 
     /** Reproducible dentro de Openfy: YouTube/local/preview, o Spotify mediante búsqueda en YouTube. */

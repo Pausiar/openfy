@@ -36,12 +36,35 @@ class YouTubeMatchPickerTest {
     }
 
     @Test
-    fun returnsAtMostThreeCandidates() {
+    fun returnsAtMostFiveCandidates() {
         val result = YouTubeMatchPicker.pick(
-            listOf(c("1", 200), c("2", 201), c("3", 202), c("4", 203), c("5", 204)),
+            listOf(
+                c("1", 200),
+                c("2", 201),
+                c("3", 202),
+                c("4", 203),
+                c("5", 204),
+                c("6", 205),
+                c("7", 206),
+            ),
             200_000L,
         )
-        assertEquals(3, result.size)
+        assertEquals(listOf("1", "2", "3", "4", "5"), result)
+    }
+
+    @Test
+    fun longIntroOfficialMvFallbackKeepsReasonableLengthAndDropsHourLong() {
+        val result = YouTubeMatchPicker.pick(
+            listOf(
+                c("hour", 3600),
+                c("mv_far", 700),
+                c("mv_closer", 450),
+                c("teaser", 30),
+                c("short_mv", 450, short = true),
+            ),
+            180_000L,
+        )
+        assertEquals(listOf("mv_closer", "mv_far"), result)
     }
 
     @Test

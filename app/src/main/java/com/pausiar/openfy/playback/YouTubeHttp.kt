@@ -12,13 +12,17 @@ object YouTubeHttp {
     const val ANDROID_USER_AGENT =
         "com.google.android.youtube/19.28.35 (Linux; U; Android 14; US) gzip"
 
+    /** UA del cliente visionOS de YouTube: las URLs de HLS y `c=VISIONOS` lo esperan. */
+    const val VISIONOS_USER_AGENT =
+        "com.google.visionos.youtube/1.04(RealityDevice17,1; U; CPU visionOS 26_6_0 like Mac OS X; GB)"
+
     /** Tiempo de vida asumido de una URL de stream cuando no trae parametro `expire`. */
     const val DEFAULT_STREAM_TTL_MS: Long = 5L * 60L * 60L * 1000L
 
     /** Margen de seguridad antes de la expiracion real de la URL. */
     private const val EXPIRY_SAFETY_MARGIN_MS: Long = 10L * 60L * 1000L
 
-    private const val HEADER_USER_AGENT = "User-Agent"
+    const val HEADER_USER_AGENT = "User-Agent"
 
     val defaultHeaders: Map<String, String> = mapOf(
         "Referer" to "https://www.youtube.com",
@@ -44,13 +48,22 @@ object YouTubeHttp {
         return null
     }
 
+    fun isHlsUrl(url: String): Boolean =
+        url.contains("/api/manifest/hls_") || url.contains(".m3u8")
+
     /**
      * Cabeceras HTTP a usar al descargar [streamUrl]. Las URLs generadas para los clientes
-     * nativos de YouTube (iOS / Android) se piden con el UA de ese cliente, como hace NewPipe;
-     * el resto mantiene el comportamiento anterior (UA de navegador + Referer/Origin).
+     * nativos de YouTube (visionOS / iOS / Android) y manifiestos HLS se piden con el UA de
+     * ese cliente; el resto mantiene el comportamiento anterior (UA de navegador + Referer/Origin).
      */
     fun playbackHeadersFor(streamUrl: String): Map<String, String> {
         val client = clientParamRegex.find(streamUrl)?.groupValues?.get(1)?.uppercase()
+        if (client == "VISIONOS" ||
+            streamUrl.contains("/c/VISIONOS/", ignoreCase = true) ||
+            streamUrl.contains("/api/manifest/hls_")
+        ) {
+            return mapOf(HEADER_USER_AGENT to VISIONOS_USER_AGENT)
+        }
         return when (client) {
             "IOS" -> mapOf(HEADER_USER_AGENT to IOS_USER_AGENT)
             "ANDROID" -> mapOf(HEADER_USER_AGENT to ANDROID_USER_AGENT)
