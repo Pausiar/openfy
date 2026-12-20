@@ -33,7 +33,7 @@ window.OPENFY_SITE = {
     /** Repositorio del proyecto. */
     repo: 'https://github.com/Pausiar/openfy',
     /** Versión publicada, usada como respaldo si el manifiesto no se puede leer. */
-    fallbackVersion: '0.2.2',
+    fallbackVersion: '0.2.4',
     /** Fecha de la última revisión de los textos legales. */
     legalUpdated: '2026-10-23',
   },
